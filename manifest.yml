@@ -1,0 +1,146 @@
+modules:
+  trigger:
+    - key: issue-events
+      function: on-issue-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:deleted:issue
+        - avi:jira:commented:issue
+        - avi:jira:deleted:comment
+        - avi:jira:created:attachment
+        - avi:jira:deleted:attachment
+        - avi:jira:created:worklog
+        - avi:jira:updated:worklog
+        - avi:jira:deleted:worklog
+      filter:
+        ignoreSelf: true
+
+  scheduledTrigger:
+    - key: daily-anchor
+      function: scheduled-anchor
+      interval: day
+    - key: weekly-personal-data
+      function: report-personal-data
+      interval: week
+
+  jira:issuePanel:
+    - key: provenance-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Change Provenance
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:adminPage:
+    - key: anchor-settings
+      resource: admin
+      resolver:
+        function: admin-resolver
+      render: native
+      title: Change Provenance — daily anchors
+
+  rovo:agent:
+    - key: provenance-agent
+      name: Change Provenance
+      description: Answers who changed what on a Jira issue and whether its
+        independent change record is intact.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Is the change record of this issue intact?
+        - Who changed the priority of this issue, and when?
+        - Which issues in this project have a broken change record?
+      actions:
+        - verify-issue
+        - who-changed
+        - project-summary
+
+  action:
+    - key: verify-issue
+      name: Verify issue change record
+      function: action-verify-issue
+      actionVerb: GET
+      description: Checks the hash chain of one issue and compares it with Jira's own
+        change history. Returns counts and the first broken entry, if any.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example QA-12.
+    - key: who-changed
+      name: List recorded changes
+      function: action-who-changed
+      actionVerb: GET
+      description: Lists recorded changes of one issue (time, account id, field, old
+        and new value), optionally only for one field.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example QA-12.
+        field:
+          title: Field
+          type: string
+          required: false
+          description: Optional field name or id, for example status or priority.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Optional number of newest changes to return (1 to 50, default 50).
+    - key: project-summary
+      name: Summarise project change records
+      function: action-project-summary
+      actionVerb: GET
+      description: Checks up to 50 tracked issues of a project and reports which
+        change records are broken or differ from Jira history.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key, for example QA.
+
+  function:
+    - key: on-issue-event
+      handler: index.onIssueEvent
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: scheduled-anchor
+      handler: index.scheduledAnchor
+    - key: report-personal-data
+      handler: index.reportPersonalData
+      timeoutSeconds: 900
+    - key: admin-resolver
+      handler: index.adminPageResolver
+    - key: action-verify-issue
+      handler: index.actionVerifyIssue
+    - key: action-who-changed
+      handler: index.actionWhoChanged
+    - key: action-project-summary
+      handler: index.actionProjectSummary
+
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: agent-prompt
+    path: rovo
+
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+    - read:page:confluence
+    - read:space:confluence
+    - write:page:confluence
+    - report:personal-data
+
+app:
+  id: ari:cloud:ecosystem::app/d04f1a79-b813-49dd-9d35-e4ccec68457e
+  runtime:
+    name: nodejs22.x

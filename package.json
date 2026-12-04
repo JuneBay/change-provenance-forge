@@ -1,0 +1,26 @@
+{
+  "name": "change-provenance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forge app for Jira: tamper-evident hash chain of issue changes, independent verification, Confluence anchoring and a Rovo agent.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "verify-bundle": "node tools/verify-bundle.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0"
+  }
+}
