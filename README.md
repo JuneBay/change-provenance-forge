@@ -4,7 +4,7 @@
 
 A Forge app for Jira, Confluence and Rovo, built for Codegeist 2026.
 
-Run on a Forge demo site (development and production environments): live recording, backfill from Jira history, the admin page, daily anchors written to Confluence, the anchor check in the panel and in the Rovo agent, and the standalone verifier on a bundle exported from the site. The personal data reporting job (below) has not run on the site. Site results, with the app version each was seen on, are in [DESIGN.md §10b](docs/DESIGN.md). Other numbers below are from local tests and say so.
+Run on a Forge demo site (development and production environments): live recording, backfill from Jira history, the admin page, daily anchors written to Confluence, the anchor check in the panel and in the Rovo agent, and the standalone verifier on a bundle exported from the site. The weekly personal data job (below) ran 8 times on the site from 5 to 17 December 2026 (UTC; 4 in production, 4 in development) with no failure logged. The reporting API answered `updated` for some accounts (nothing is rewritten; see Personal data below), and no account was reported closed, so no entry had been redacted on the site by 18 December 2026 (details in the Limits of [DESIGN §12](docs/DESIGN.md#12-personal-data)). Site results, with the app version each was seen on, are in [DESIGN.md §10b](docs/DESIGN.md#10b-results-on-the-demo-site). Other numbers below are from local tests and say so.
 
 ## Why
 
